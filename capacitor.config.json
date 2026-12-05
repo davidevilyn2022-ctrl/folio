@@ -1,0 +1,9 @@
+{
+  "appId": "com.folio.app",
+  "appName": "Fólio",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

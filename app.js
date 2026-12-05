@@ -105,24 +105,30 @@ async function init() {
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
-async function seedClassics() {
+async function seedClassics(force) {
+  if (state.settings.seededClassics && !force) return 0;
+  let added = 0;
   try {
     const cat = await (await fetch('./livros/catalogo.json', { cache: 'no-store' })).json();
-    if (!Array.isArray(cat)) return;
+    if (!Array.isArray(cat)) return 0;
     for (const item of cat) {
-      if (state.books.some(b => b.gh === 'livros/' + item.file || b.title === item.title)) continue;
-      const r = await fetch('./livros/' + encodeURIComponent(item.file));
-      if (!r.ok) continue;
-      const text = await r.text();
-      await dbPut('books', {
-        id: uid(), title: item.title, author: item.author, type: 'book', gh: 'livros/' + item.file,
-        chapters: splitChapters(text), progress: { ci: 0, pct: 0 }, color: pickColor(),
-        createdAt: Date.now(), updatedAt: Date.now()
-      });
+      if (state.books.some(b => b.gh === 'livros/' + item.file || b.title === item.title)) { added++; continue; }
+      try {
+        const r = await fetch('./livros/' + encodeURIComponent(item.file));
+        if (!r.ok) continue;
+        const text = await r.text();
+        await dbPut('books', {
+          id: uid(), title: item.title, author: item.author, type: 'book', gh: 'livros/' + item.file,
+          chapters: splitChapters(text), progress: { ci: 0, pct: 0 }, color: pickColor(),
+          createdAt: Date.now(), updatedAt: Date.now()
+        });
+        added++;
+        await refresh(false);
+      } catch (e) { console.warn('Falha ao carregar', item.file, e); }
     }
-    state.settings.seededClassics = true;
-    await saveSettings();
-  } catch (e) { /* sem rede: tenta de novo na próxima */ }
+    if (added) { state.settings.seededClassics = true; await saveSettings(); }
+  } catch (e) { console.warn('Catálogo indisponível', e); }
+  return added;
 }
 function deepMerge(a, b) {
   const o = Array.isArray(a) ? a.slice() : Object.assign({}, a);
@@ -219,7 +225,8 @@ function renderLibrary() {
   html += `<div class="section-title">Sua estante</div>`;
   if (books.length === 0) {
     html += `<div class="empty"><span class="big">▤</span>
-      ${q ? 'Nada encontrado para “' + esc(q) + '”.' : 'Sua estante está vazia.<br>Adicione um .txt/.md ou crie sua história no modo escritor.'}</div>`;
+      ${q ? 'Nada encontrado para “' + esc(q) + '”.' : 'Sua estante está vazia.<br>Adicione um .txt/.md ou carregue os clássicos.'}
+      ${q ? '' : '<br><br><button class="btn primary" data-act="classics">Carregar clássicos</button>'}</div>`;
   } else {
     html += `<div class="shelf">` + books.map(bookCard).join('') + `</div>`;
   }
@@ -227,6 +234,13 @@ function renderLibrary() {
   $$('#view [data-open]').forEach(el => el.onclick = () => openBook(el.dataset.open));
   const add = $('#view [data-act=add]'); if (add) add.onclick = addBookSheet;
   const smp = $('#view [data-act=sample]'); if (smp) smp.onclick = addSample;
+  const cls = $('#view [data-act=classics]');
+  if (cls) cls.onclick = async () => {
+    cls.textContent = 'Carregando…';
+    const n = await seedClassics(true);
+    await refresh(false);
+    toast(n ? n + ' clássico(s) adicionado(s)' : 'Não foi possível carregar os clássicos');
+  };
 }
 function continueCard(b) {
   const pct = clamp(Math.round(b.progress && b.progress.pct || 0), 3, 100);
@@ -645,7 +659,7 @@ function renderSettings() {
 
     <div class="divider"></div>
     <div class="section-title">Sobre</div>
-    <p class="tiny">Fólio <b>v5</b> · protótipo offline-first. Seus livros e posts ficam salvos no próprio aparelho (IndexedDB). O GitHub só é acessado quando você importa ou envia.</p>`;
+    <p class="tiny">Fólio <b>v6</b> · protótipo offline-first. Seus livros e posts ficam salvos no próprio aparelho (IndexedDB). O GitHub só é acessado quando você importa ou envia.</p>`;
   $$('#view [data-theme]').forEach(el => el.onclick = async () => { state.settings.theme = el.dataset.theme; applyTheme(); await saveSettings(); renderSettings(); });
   const open = $('#view [data-gh-open]');
   if (open) open.onclick = () => { state.gh.open = true; state.gh.status = ''; renderGitHub(); };
