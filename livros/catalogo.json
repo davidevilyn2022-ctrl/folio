@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Dom Casmurro",
+    "author": "Machado de Assis",
+    "file": "dom-casmurro.txt"
+  },
+  {
+    "title": "Memórias Póstumas de Brás Cubas",
+    "author": "Machado de Assis",
+    "file": "memorias-postumas-de-bras-cubas.txt"
+  },
+  {
+    "title": "Os Maias",
+    "author": "Eça de Queirós",
+    "file": "os-maias.txt"
+  },
+  {
+    "title": "A Ilustre Casa de Ramires",
+    "author": "Eça de Queirós",
+    "file": "a-ilustre-casa-de-ramires.txt"
+  },
+  {
+    "title": "Histórias Sem Data",
+    "author": "Machado de Assis",
+    "file": "historias-sem-data.txt"
+  },
+  {
+    "title": "Os Lusíadas",
+    "author": "Luís de Camões",
+    "file": "os-lusiadas.txt"
+  },
+  {
+    "title": "O Farol e a Maré",
+    "author": "Exemplo",
+    "file": "o-farol-e-a-mare.txt"
+  }
+]

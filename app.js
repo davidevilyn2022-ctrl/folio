@@ -75,6 +75,7 @@ const DEFAULT_SETTINGS = {
   key: 'app',
   theme: 'light',
   readerScale: 1,
+  seededClassics: false,
   profile: { name: 'Leitor', handle: '@leitor', bio: 'Minha estante no Fólio.', avatar: '', banner: '', following: 0, followers: 0 },
   github: { user: '', repo: '', branch: 'main', path: 'livros', token: '' }
 };
@@ -95,9 +96,33 @@ async function init() {
   state.settings.profile = Object.assign({}, DEFAULT_SETTINGS.profile, state.settings.profile || {});
   applyTheme();
   await refresh(false);
+  if (!state.settings.seededClassics) {
+    $('#view').innerHTML = '<div class="empty"><span class="big">▤</span>Preparando sua estante…</div>';
+    await seedClassics();
+    await refresh(false);
+  }
   bindChrome();
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+async function seedClassics() {
+  try {
+    const cat = await (await fetch('./livros/catalogo.json', { cache: 'no-store' })).json();
+    if (!Array.isArray(cat)) return;
+    for (const item of cat) {
+      if (state.books.some(b => b.gh === 'livros/' + item.file || b.title === item.title)) continue;
+      const r = await fetch('./livros/' + encodeURIComponent(item.file));
+      if (!r.ok) continue;
+      const text = await r.text();
+      await dbPut('books', {
+        id: uid(), title: item.title, author: item.author, type: 'book', gh: 'livros/' + item.file,
+        chapters: splitChapters(text), progress: { ci: 0, pct: 0 }, color: pickColor(),
+        createdAt: Date.now(), updatedAt: Date.now()
+      });
+    }
+    state.settings.seededClassics = true;
+    await saveSettings();
+  } catch (e) { /* sem rede: tenta de novo na próxima */ }
 }
 function deepMerge(a, b) {
   const o = Array.isArray(a) ? a.slice() : Object.assign({}, a);
@@ -620,7 +645,7 @@ function renderSettings() {
 
     <div class="divider"></div>
     <div class="section-title">Sobre</div>
-    <p class="tiny">Fólio <b>v4</b> · protótipo offline-first. Seus livros e posts ficam salvos no próprio aparelho (IndexedDB). O GitHub só é acessado quando você importa ou envia.</p>`;
+    <p class="tiny">Fólio <b>v5</b> · protótipo offline-first. Seus livros e posts ficam salvos no próprio aparelho (IndexedDB). O GitHub só é acessado quando você importa ou envia.</p>`;
   $$('#view [data-theme]').forEach(el => el.onclick = async () => { state.settings.theme = el.dataset.theme; applyTheme(); await saveSettings(); renderSettings(); });
   const open = $('#view [data-gh-open]');
   if (open) open.onclick = () => { state.gh.open = true; state.gh.status = ''; renderGitHub(); };
