@@ -1,0 +1,14 @@
+{
+  "name": "Fólio — leitura e escrita",
+  "short_name": "Fólio",
+  "description": "Leitor de livros e fanfics offline, com modo escritor e perfil social.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12100e",
+  "theme_color": "#12100e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

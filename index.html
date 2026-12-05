@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>Fólio — leitura e escrita</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" />
+<link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M5 4.5h8.2c2.4 0 3.8 1.3 3.8 3.6V20c-1.2-.8-2.5-1.2-3.8-1.2H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M5 4.5V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-word">Fólio</span>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <input id="search" type="search" placeholder="Buscar na estante" autocomplete="off" />
+    </div>
+    <button id="themeBtn" class="icon-btn" title="Tema" aria-label="Alternar tema">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <main id="view"></main>
+
+  <nav id="tabbar">
+    <button class="tab active" data-tab="library">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5h6c1.4 0 2 .7 2 2V19c-.7-.5-1.3-.7-2-.7H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 5.5h-6c-1.4 0-2 .7-2 2V19c.7-.5 1.3-.7 2-.7h6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>Estante</span>
+    </button>
+    <button class="tab" data-tab="write">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 7l3 3" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>Escrever</span>
+    </button>
+    <button class="tab" data-tab="social">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 19c.6-3.2 3.1-5 6.5-5s5.9 1.8 6.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Perfil</span>
+    </button>
+    <button class="tab" data-tab="settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2M12 18.5v2M4.4 7.6l1.7 1M17.9 15.4l1.7 1M4.4 16.4l1.7-1M17.9 8.6l1.7-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+</div>
+
+<dialog id="sheet"></dialog>
+
+<div id="reader" class="reader hidden">
+  <div class="reader-top">
+    <button id="rdBack" class="icon-btn" aria-label="Voltar">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="rd-meta"><strong id="rdTitle">—</strong><span id="rdChapter"></span></div>
+    <button id="rdThemes" class="icon-btn" aria-label="Tema">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <article id="rdContent"></article>
+  <div class="reader-bar">
+    <button id="rdPrev" class="mini" aria-label="Capítulo anterior">‹</button>
+    <input id="rdProgress" type="range" min="0" max="100" value="0" aria-label="Progresso" />
+    <button id="rdNext" class="mini" aria-label="Próximo capítulo">›</button>
+    <button id="rdFont" class="mini">Aa</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js?v=4"></script>
+</body>
+</html>
